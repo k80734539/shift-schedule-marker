@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>2027年2月 班表標記工具</title>
+  <meta name="theme-color" content="#1d4a78" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="班表標記" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <link rel="icon" type="image/png" href="icon-192.png" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 頂部深藍標題列 -->
+    <header class="app-header">
+      <div class="header-left">
+        <h1 id="appTitle" class="app-title" title="點擊可修改標題">2027年2月 班表標記工具</h1>
+      </div>
+      <div class="header-right">
+        <button id="monthBadgeBtn" class="header-month-btn" type="button" title="點擊切換或自訂月份標籤">
+          <span id="headerMonthText">2027/02</span>
+        </button>
+        <div class="header-calendar-icon" aria-hidden="true">
+          <svg viewBox="0 0 48 48" fill="none">
+            <rect x="6" y="10" width="36" height="32" rx="5" stroke="currentColor" stroke-width="3"/>
+            <path d="M6 19H42" stroke="currentColor" stroke-width="3"/>
+            <path d="M15 6V13M33 6V13" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+            <rect x="13" y="24" width="4" height="4" rx="1" fill="currentColor"/>
+            <rect x="22" y="24" width="4" height="4" rx="1" fill="currentColor"/>
+            <rect x="31" y="24" width="4" height="4" rx="1" fill="currentColor"/>
+            <rect x="13" y="32" width="4" height="4" rx="1" fill="currentColor"/>
+            <rect x="22" y="32" width="4" height="4" rx="1" fill="currentColor"/>
+          </svg>
+        </div>
+      </div>
+    </header>
+
+    <!-- 工具列 1：操作模式 -->
+    <section class="panel mode-panel" aria-label="標記模式">
+      <div class="mode-grid">
+        <button class="mode-btn active" data-mode="date" type="button">
+          <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"/>
+            <path d="m9 12 2 2 4-4"/>
+          </svg>
+          <span>點日期</span>
+        </button>
+        <button class="mode-btn" data-mode="box" type="button">
+          <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="4" width="16" height="16" rx="2" stroke-dasharray="4 3"/>
+          </svg>
+          <span>拖曳畫框</span>
+        </button>
+        <button class="mode-btn" data-mode="draw" type="button">
+          <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 20h9"/>
+            <path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/>
+          </svg>
+          <span>自由寫字</span>
+        </button>
+        <button class="mode-btn" data-mode="erase" type="button">
+          <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/>
+            <path d="M22 21H7"/>
+            <path d="m5 11 9 9"/>
+          </svg>
+          <span>橡皮擦</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- 工具列 2：顏色選擇 -->
+    <section class="panel color-panel" aria-label="顏色選擇">
+      <span class="panel-label">顏色：</span>
+      <div class="color-list" role="radiogroup" aria-label="標記顏色">
+        <button class="color-dot active" data-color="#e11d1d" style="--dot-color: #e11d1d" type="button" aria-label="紅色" aria-checked="true"></button>
+        <button class="color-dot" data-color="#1d63dc" style="--dot-color: #1d63dc" type="button" aria-label="藍色" aria-checked="false"></button>
+        <button class="color-dot" data-color="#169c46" style="--dot-color: #169c46" type="button" aria-label="綠色" aria-checked="false"></button>
+        <button class="color-dot" data-color="#f28500" style="--dot-color: #f28500" type="button" aria-label="橘色" aria-checked="false"></button>
+        <button class="color-dot" data-color="#8b3dff" style="--dot-color: #8b3dff" type="button" aria-label="紫色" aria-checked="false"></button>
+      </div>
+      <div class="stroke-info" id="markCountBadge">已標記 0 格</div>
+    </section>
+
+    <!-- 工具列 3：文字與快捷標籤 -->
+    <section class="panel tag-panel" aria-label="文字與快捷標籤">
+      <div class="tag-row">
+        <div class="text-input-wrap">
+          <input
+            id="labelInput"
+            class="label-input"
+            type="text"
+            maxlength="12"
+            placeholder="不寫字就只有框"
+            autocomplete="off"
+          />
+        </div>
+        <div class="quick-tags">
+          <button class="chip-btn active" data-tag="" type="button">不寫字</button>
+          <button class="chip-btn" data-tag="休" type="button">休</button>
+          <button class="chip-btn" data-tag="13小時" type="button">13小時</button>
+          <button class="chip-btn" data-tag="10小時" type="button">10小時</button>
+          <button class="chip-btn" data-tag="早班" type="button">早班</button>
+          <button class="chip-btn" data-tag="晚班" type="button">晚班</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 工具列 4：復原、清除、換底圖、下載 -->
+    <section class="panel action-panel" aria-label="功能操作">
+      <div class="action-group">
+        <button id="undoBtn" class="action-btn" type="button" disabled>
+          <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 14 4 9l5-5"/>
+            <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5v0a5.5 5.5 0 0 1-5.5 5.5H11"/>
+          </svg>
+          <span>復原</span>
+        </button>
+        <button id="clearBtn" class="action-btn" type="button">
+          <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 6h18"/>
+            <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/>
+            <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
+            <line x1="10" x2="10" y1="11" y2="17"/>
+            <line x1="14" x2="14" y1="11" y2="17"/>
+          </svg>
+          <span>全部清除</span>
+        </button>
+      </div>
+      <div class="action-group">
+        <button id="adjustGridBtn" class="action-btn" type="button" title="微調月曆格線範圍與列數">
+          <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="2"/>
+            <path d="M3 9h18M3 15h18M9 3v18M15 3v18"/>
+          </svg>
+          <span>調格子</span>
+        </button>
+        <button id="changeBgBtn" class="action-btn" type="button">
+          <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect width="18" height="18" x="3" y="3" rx="2" ry="2"/>
+            <circle cx="9" cy="9" r="2"/>
+            <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>
+          </svg>
+          <span>換底圖</span>
+        </button>
+        <input id="bgFileInput" type="file" accept="image/*" hidden />
+        <button id="downloadBtn" class="action-btn primary-outline" type="button">
+          <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" x2="12" y1="15" y2="3"/>
+          </svg>
+          <span>下載／存相簿</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- 目前模式提示列 -->
+    <div id="statusBar" class="status-bar" role="status" aria-live="polite">
+      目前模式：點日期（點擊下方月曆格子即可標記，再點一次取消）
+    </div>
+
+    <!-- 調整格線工具列（點擊「調格子」時展開） -->
+    <section id="gridAdjustPanel" class="panel grid-adjust-panel" hidden>
+      <div class="grid-adjust-row">
+        <span class="panel-label">格線對齊：</span>
+        <div class="quick-tags">
+          <button class="chip-btn grid-rows-btn active" data-rows="5" type="button">5 列</button>
+          <button class="chip-btn grid-rows-btn" data-rows="6" type="button">6 列</button>
+          <button id="autoGridBtn" class="chip-btn" type="button">自動偵測</button>
+        </div>
+        <button id="doneGridBtn" class="mode-btn active grid-done-btn" type="button">完成對齊</button>
+      </div>
+      <div class="grid-adjust-hint">可直接拖曳下方月曆的「上、下、左、右藍色邊線」，讓格線對齊任何月曆圖片。</div>
+    </section>
+
+    <!-- 月曆畫布卡片 -->
+    <main class="canvas-card">
+      <div class="canvas-wrapper" id="canvasWrapper">
+        <div id="canvasMonthBadge" class="canvas-month-badge">2027/02</div>
+        <canvas id="scheduleCanvas"></canvas>
+      </div>
+    </main>
+
+    <!-- 底部提示 -->
+    <footer class="app-footer">
+      <span id="footerHint">已更新：支援 2027年2月 ｜ 點選日期即可標記班表，可隨時換底圖並自動對齊格子。</span>
+    </footer>
+  </div>
+
+  <!-- 簡易彈窗：切換／編輯月份標題 -->
+  <div id="monthModal" class="modal-backdrop" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="monthModalTitle">
+      <h2 id="monthModalTitle" class="modal-title">設定月份與標題</h2>
+      <label class="modal-field">
+        <span>年份與月份</span>
+        <input id="monthPickerInput" type="month" value="2027-02" />
+      </label>
+      <label class="modal-field">
+        <span>工具列標題</span>
+        <input id="customTitleInput" type="text" value="2027年2月 班表標記工具" maxlength="24" />
+      </label>
+      <div class="modal-actions">
+        <button id="cancelMonthBtn" class="action-btn" type="button">取消</button>
+        <button id="saveMonthBtn" class="mode-btn active modal-save-btn" type="button">套用</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 儲存預覽彈窗（方便手機長按存相簿或電腦下載） -->
+  <div id="exportModal" class="modal-backdrop" hidden>
+    <div class="modal-card export-modal-card" role="dialog" aria-modal="true" aria-labelledby="exportModalTitle">
+      <h2 id="exportModalTitle" class="modal-title">班表圖片已產生</h2>
+      <p class="modal-desc">電腦版已自動開始下載；若使用手機，可長按下方圖片選擇「儲存到照片」。</p>
+      <img id="exportPreviewImg" class="export-preview-img" alt="班表匯出預覽" />
+      <div class="modal-actions">
+        <button id="closeExportBtn" class="action-btn" type="button">關閉</button>
+        <button id="retryDownloadBtn" class="mode-btn active modal-save-btn" type="button">重新下載</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast 提示 -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="default-calendar.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
