@@ -1,21 +1,26 @@
 {
+  "id": "./",
   "name": "班表標記工具",
   "short_name": "班表標記",
-  "description": "快速點擊日期標記排班、換底圖與存相簿工具",
+  "description": "專為手機與電腦設計的快速班表標記工具，支援點日期加框、換底圖、離線使用與存相簿",
   "start_url": "./",
+  "scope": "./",
   "display": "standalone",
+  "orientation": "any",
   "background_color": "#edf2f7",
-  "theme_color": "#1d4a78",
+  "theme_color": "#163b63",
   "icons": [
     {
       "src": "icon-192.png",
       "sizes": "192x192",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
     },
     {
       "src": "icon-512.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
     }
   ]
 }
